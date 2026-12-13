@@ -1061,14 +1061,9 @@ ghostty_text() {
 
 # ghostty_shape RESULTS NAME present|absent
 ghostty_shape() {
-  local present configText nixConfText nvim
+  local configText nixConfText nvim
   shape_ok "ghostty/$2" "$1" "$SHAPES_EXPR" "$2" || return 0
   if [ "$3" = present ]; then
-    present=true
-  else
-    present=false
-  fi
-  if [ "$present" = true ]; then
     check_eq "ghostty/$2: .config/ghostty/config is defined" true \
       "$(jq -r --arg n "$2" '.[$n].hasConfig' <<<"$1")"
     check_eq "ghostty/$2: .config/ghostty/config.d/nix.conf is defined" true \

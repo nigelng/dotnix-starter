@@ -31,7 +31,7 @@ assertions on the final config  (nix user lists, https add-ons)
 | `config/hosts/<host>.json` | `host` | `loadHostConfig` (`resolveHostConfig`) | `darwin/configuration.nix`, `darwin/system.nix`; `adminUsername` also via `loadUserConfig` |
 | `config/user.json` (else `.example`) | `user` | `loadUserConfig` | `home/git.nix`, `home/default.nix`, `darwin/` (`userConfig.user`) |
 | `config/git.json` | `git` | `loadSharedConfig` | `home/git.nix` (`gitConfig`) |
-| `config/apps/base.json` + `apps/hosts/<host>.json` | `apps` | `loadAppConfig` (`mergeAppConfig`) | `darwin/configuration.nix` (packages, Homebrew) |
+| `config/apps/base.json` + `apps/hosts/<host>.json` | `apps` | `loadAppConfig` (`mergeAppConfig`) | `darwin/configuration.nix` (packages, Homebrew), `home/ghostty.nix` (Ghostty config: `my.ghostty.enable` defaults on when `ghostty` or `ghostty@tip` is listed) |
 | `config/fonts/base.json` + `fonts/hosts/<host>.json` | `fonts` | `loadFontConfig` (`mergeFontConfig`) | `darwin/system.nix`, Homebrew font casks |
 | `config/firefox/base.json` + `firefox/hosts/<host>.json` | `firefox` | `loadFirefoxConfig` (`mergeFirefoxConfig`) | `darwin/default.nix` (enable default), `home/firefox.nix` |
 | `config/android/base.json` + `android/hosts/<host>.json` | `android` | `loadAndroidConfig` (`mergeAndroidConfig`) | `darwin/default.nix` (`my.android.enable`), `home/android.nix` |
@@ -68,7 +68,7 @@ Merge semantics: lists are unioned and deduplicated, maps are host-wins per key,
 | `json-schema` flake check | all eight schemas exist, then `validate-host-json` on the tree | CI `eval` job |
 | `<host>` flake check | builds the full system closure | CI per-host matrix |
 | `validate-host-json.sh` | hosts/user/git (each only when schema and file exist), then per-host host/apps/fonts/firefox/android; `defaultHost` in `hosts` | CI `eval` job, `nix run '.#validate-host-json'`, overlays via `SCHEMA_ROOT` |
-| `scripts/test-correctness.sh` | cases `apps`, `gc`, `android`, `git`, `shell`, `host`, `schema`, `cursor`, `wrapper`, `release`, `pins`, `all` | CI `eval` job, pre-commit |
+| `scripts/test-correctness.sh` | cases `apps`, `gc`, `android`, `git`, `shell`, `host`, `schema`, `cursor`, `wrapper`, `release`, `pins`, `ghostty`, `all` | CI `eval` job, pre-commit |
 | `pinned-sources` flake check | `linkFarm` that builds every pinned fetch: google-fonts, extensions-extra (VSIX), AMO add-ons (`amo-<slug>`), bat theme | CI `eval` job; `update-flake.yml` build step |
 
 The `schema` case checks schema accept/reject (user lists, https add-ons, `hosts`), the validator's `defaultHost` rejection on a temp copy, the nix-darwin and home-manager assertions via `extendModules`, and the Firefox `enable` wiring.

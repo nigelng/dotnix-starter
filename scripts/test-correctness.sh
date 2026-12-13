@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Focused regression checks for default-install and JSON-config correctness.
 #
-# Usage: scripts/test-correctness.sh [apps|gc|android|git|shell|host|schema|cursor|wrapper|release|pins|all]
+# Usage: scripts/test-correctness.sh [apps|gc|android|git|shell|ghostty|host|schema|cursor|wrapper|release|pins|all]
 #   (default: all). Run from anywhere; the repo root is derived from this file.
 #
 # Tools (nix, jq, python3 jsonschema) are only required by the cases that use
@@ -624,7 +624,7 @@ test_android() {
   test_android_schema
 }
 
-# --- Home Manager shape evaluation (git, shell, host, cursor) --------------------
+# --- Home Manager shape evaluation (git, shell, ghostty, host, cursor) -----------
 
 # Shared Nix prelude (an open `let`): each case appends its own bindings and the
 # `in` body. pkgsUnfree lets _1password-cli and editor extensions evaluate.
@@ -1004,6 +1004,116 @@ test_shell() {
   shell_shape "$EVAL_OUT" noop runtime
   shell_shape "$EVAL_OUT" nixop baked
   shell_shape "$EVAL_OUT" moduleargs baked
+}
+
+# --- case: ghostty --------------------------------------------------------------
+
+# Evaluates home/default.nix through Home Manager with the ghostty and
+# ghostty@tip casks, with no cask, and with no cask plus my.ghostty.enable. Returns strings and booleans only, so home.file.*.source (the bat theme
+# fetch) is never forced. Absent entries are missing attrs, not text = null.
+nix_ghostty_expr() {
+  nix_hm_prelude
+  cat <<'NIX'
+  evalGhostty =
+    casks: extraModules:
+    let
+      cfg = evalHm {
+        pkgs = pkgsUnfree;
+        modules = [ "${rootDir}/home/default.nix" ] ++ extraModules;
+        args = {
+          userConfig = userConfig // {
+            defaultGpgKey = "AAAA";
+          };
+          editorTooling = { };
+          gitConfig = { };
+          hostName = "example-mac";
+          mkWritableCopyActivation = mkWritableOf pkgsUnfree;
+          systemConfig.extraSessionPaths = [ ];
+          systemConfig.homebrewPrefix = "/opt/homebrew";
+          appConfig = appConfigOf casks;
+        };
+      };
+      textOf =
+        name:
+        if cfg.home.file ? ${name} then cfg.home.file.${name}.text else null;
+    in
+    {
+      hasConfig = cfg.home.file ? ".config/ghostty/config";
+      hasNixConf = cfg.home.file ? ".config/ghostty/config.d/nix.conf";
+      configText = textOf ".config/ghostty/config";
+      nixConfText = textOf ".config/ghostty/config.d/nix.conf";
+      nvim = cfg.programs.neovim.extraConfig;
+      hasBtop = cfg.home.file ? ".config/btop/themes/catppuccin_mocha.theme";
+      hasEza = cfg.home.file ? ".config/eza/theme.yml";
+      hasGhDash = cfg.home.file ? ".config/gh-dash/config.yml";
+      hasP10k = cfg.home.file ? ".p10k.zsh";
+    };
+in
+{
+  cask = evalGhostty [ "ghostty" ] [ ];
+  tip = evalGhostty [ "ghostty@tip" ] [ ];
+  empty = evalGhostty [ ] [ ];
+  optIn = evalGhostty [ ] [ { my.ghostty.enable = true; } ];
+}
+NIX
+}
+
+# ghostty_text RESULTS NAME ATTR: raw .text, or the word null when the JSON is null.
+ghostty_text() {
+  jq -r --arg n "$2" --arg a "$3" '.[$n][$a] | if . == null then "null" else . end' <<<"$1"
+}
+
+# ghostty_shape RESULTS NAME present|absent
+ghostty_shape() {
+  local configText nixConfText nvim
+  shape_ok "ghostty/$2" "$1" "$SHAPES_EXPR" "$2" || return 0
+  if [ "$3" = present ]; then
+    check_eq "ghostty/$2: .config/ghostty/config is defined" true \
+      "$(jq -r --arg n "$2" '.[$n].hasConfig' <<<"$1")"
+    check_eq "ghostty/$2: .config/ghostty/config.d/nix.conf is defined" true \
+      "$(jq -r --arg n "$2" '.[$n].hasNixConf' <<<"$1")"
+  else
+    check_eq "ghostty/$2: .config/ghostty/config is omitted" false \
+      "$(jq -r --arg n "$2" '.[$n].hasConfig' <<<"$1")"
+    check_eq "ghostty/$2: .config/ghostty/config.d/nix.conf is omitted" false \
+      "$(jq -r --arg n "$2" '.[$n].hasNixConf' <<<"$1")"
+  fi
+  if [ "$3" = present ]; then
+    configText="$(ghostty_text "$1" "$2" configText)"
+    nixConfText="$(ghostty_text "$1" "$2" nixConfText)"
+    check_has "ghostty/$2: wrapper names config.d/nix.conf" "$configText" 'config.d/nix.conf'
+    check_has "ghostty/$2: wrapper names local.conf" "$configText" 'local.conf'
+    check_has "ghostty/$2: nix.conf sets font-family" "$nixConfText" 'font-family = JetBrainsMono Nerd Font Mono'
+    check_has "ghostty/$2: nix.conf sets font-size" "$nixConfText" 'font-size = 14'
+    check_has "ghostty/$2: nix.conf sets the catppuccin theme" "$nixConfText" \
+      'theme = dark:Catppuccin Mocha,light:Catppuccin Latte'
+  fi
+  nvim="$(jq -r --arg n "$2" '.[$n].nvim' <<<"$1")"
+  check_has "ghostty/$2: neovim colorscheme is catppuccin_mocha" "$nvim" 'colorscheme catppuccin_mocha'
+  check_eq "ghostty/$2: btop theme file remains" true \
+    "$(jq -r --arg n "$2" '.[$n].hasBtop' <<<"$1")"
+  check_eq "ghostty/$2: eza theme file remains" true \
+    "$(jq -r --arg n "$2" '.[$n].hasEza' <<<"$1")"
+  check_eq "ghostty/$2: gh-dash config remains" true \
+    "$(jq -r --arg n "$2" '.[$n].hasGhDash' <<<"$1")"
+  check_eq "ghostty/$2: p10k config remains" true \
+    "$(jq -r --arg n "$2" '.[$n].hasP10k' <<<"$1")"
+}
+
+test_ghostty() {
+  need_tools nix jq
+  init_tmp
+  export T_ROOT="$ROOT"
+  SHAPES_EXPR="$(nix_ghostty_expr)"
+  eval_shapes "$SHAPES_EXPR"
+  if [ "$EVAL_RC" != 0 ]; then
+    fail "ghostty: evaluate home/default.nix" "$EVAL_ERR"
+    return 0
+  fi
+  ghostty_shape "$EVAL_OUT" cask present
+  ghostty_shape "$EVAL_OUT" tip present
+  ghostty_shape "$EVAL_OUT" empty absent
+  ghostty_shape "$EVAL_OUT" optIn present
 }
 
 # --- case: host ----------------------------------------------------------------
@@ -1978,7 +2088,7 @@ test_pins() {
 # --- entry point ----------------------------------------------------------------
 
 usage() {
-  echo "usage: ${0##*/} [apps|gc|android|git|shell|host|schema|cursor|wrapper|release|pins|all]"
+  echo "usage: ${0##*/} [apps|gc|android|git|shell|ghostty|host|schema|cursor|wrapper|release|pins|all]"
 }
 
 summary() {
@@ -1993,6 +2103,7 @@ main() {
     android) test_android ;;
     git) test_git ;;
     shell) test_shell ;;
+    ghostty) test_ghostty ;;
     host) test_host ;;
     schema) test_schema ;;
     cursor) test_cursor ;;
@@ -2006,6 +2117,7 @@ main() {
       test_android
       test_git
       test_shell
+      test_ghostty
       test_host
       test_schema
       test_cursor

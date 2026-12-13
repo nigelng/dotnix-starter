@@ -20,6 +20,7 @@ let
 in
 {
   imports = [
+    ./ghostty.nix
     ./git.nix
     ./vim.nix
     ./vscode.nix
@@ -138,17 +139,6 @@ in
     file.".config/gh-dash/config.yml".source = lib.mkDefault (
       ./themes + "/gh-dash_catppuccin_mocha_${theme.catppuccinAccent}.yml"
     );
-
-    # Ghostty: Nix defaults + optional user-editable local.conf (see ghostty_local.conf.example).
-    file.".config/ghostty/config".text = ''
-      config-file = ${config.xdg.configHome}/ghostty/config.d/nix.conf
-      config-file = ?${config.xdg.configHome}/ghostty/local.conf
-    '';
-    file.".config/ghostty/config.d/nix.conf".text = ''
-      font-family = ${theme.uiFont}
-      font-size = 14
-      theme = ${theme.ghosttyTheme}
-    '';
 
     file.".p10k.zsh".source = lib.mkDefault ./config_files/p10k.zsh;
 

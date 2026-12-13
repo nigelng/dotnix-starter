@@ -17,12 +17,10 @@ let
   # granted is installed via programs.granted (package + zsh assume integration).
   userAppNames = lib.filter (a: a != "granted") appConfig.user;
   userApps = map (resolvePkg pkgs "user package") userAppNames;
-
-  # Same cask check as the Cursor / VS Code gate: write config only when listed.
-  ghosttyCask = lib.elem "ghostty" appConfig.casks;
 in
 {
   imports = [
+    ./ghostty.nix
     ./git.nix
     ./vim.nix
     ./vscode.nix
@@ -133,33 +131,16 @@ in
       DIRENV_LOG_FORMAT = "";
     };
 
-    # btop, eza, gh-dash, and p10k stay unconditional. Ghostty is a separate
-    # definition so mkIf false contributes nothing (an overlay mkForce still applies).
-    file = lib.mkMerge [
-      {
-        ".config/btop/themes/catppuccin_mocha.theme".source = ./themes/btop_catppuccin_mocha;
+    file.".config/btop/themes/catppuccin_mocha.theme".source = ./themes/btop_catppuccin_mocha;
 
-        ".config/eza/theme.yml".source = ./themes + "/eza_catppuccin_mocha_${theme.catppuccinAccent}.yml";
+    file.".config/eza/theme.yml".source =
+      ./themes + "/eza_catppuccin_mocha_${theme.catppuccinAccent}.yml";
 
-        ".config/gh-dash/config.yml".source = lib.mkDefault (
-          ./themes + "/gh-dash_catppuccin_mocha_${theme.catppuccinAccent}.yml"
-        );
+    file.".config/gh-dash/config.yml".source = lib.mkDefault (
+      ./themes + "/gh-dash_catppuccin_mocha_${theme.catppuccinAccent}.yml"
+    );
 
-        ".p10k.zsh".source = lib.mkDefault ./config_files/p10k.zsh;
-      }
-      (lib.mkIf ghosttyCask {
-        # Ghostty: Nix defaults + optional user-editable local.conf (see ghostty_local.conf.example).
-        ".config/ghostty/config".text = ''
-          config-file = ${config.xdg.configHome}/ghostty/config.d/nix.conf
-          config-file = ?${config.xdg.configHome}/ghostty/local.conf
-        '';
-        ".config/ghostty/config.d/nix.conf".text = ''
-          font-family = ${theme.uiFont}
-          font-size = 14
-          theme = ${theme.ghosttyTheme}
-        '';
-      })
-    ];
+    file.".p10k.zsh".source = lib.mkDefault ./config_files/p10k.zsh;
 
     stateVersion = lib.mkDefault "26.05";
     sessionPath = systemConfig.extraSessionPaths;

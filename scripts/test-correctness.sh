@@ -1008,18 +1008,18 @@ test_shell() {
 
 # --- case: ghostty --------------------------------------------------------------
 
-# Evaluates home/default.nix through Home Manager with and without the ghostty
-# cask. Returns strings and booleans only, so home.file.*.source (the bat theme
+# Evaluates home/default.nix through Home Manager with the ghostty and
+# ghostty@tip casks, with no cask, and with no cask plus my.ghostty.enable. Returns strings and booleans only, so home.file.*.source (the bat theme
 # fetch) is never forced. Absent entries are missing attrs, not text = null.
 nix_ghostty_expr() {
   nix_hm_prelude
   cat <<'NIX'
   evalGhostty =
-    casks:
+    casks: extraModules:
     let
       cfg = evalHm {
         pkgs = pkgsUnfree;
-        modules = [ "${rootDir}/home/default.nix" ];
+        modules = [ "${rootDir}/home/default.nix" ] ++ extraModules;
         args = {
           userConfig = userConfig // {
             defaultGpgKey = "AAAA";
@@ -1045,11 +1045,15 @@ nix_ghostty_expr() {
       nvim = cfg.programs.neovim.extraConfig;
       hasBtop = cfg.home.file ? ".config/btop/themes/catppuccin_mocha.theme";
       hasEza = cfg.home.file ? ".config/eza/theme.yml";
+      hasGhDash = cfg.home.file ? ".config/gh-dash/config.yml";
+      hasP10k = cfg.home.file ? ".p10k.zsh";
     };
 in
 {
-  cask = evalGhostty [ "ghostty" ];
-  empty = evalGhostty [ ];
+  cask = evalGhostty [ "ghostty" ] [ ];
+  tip = evalGhostty [ "ghostty@tip" ] [ ];
+  empty = evalGhostty [ ] [ ];
+  optIn = evalGhostty [ ] [ { my.ghostty.enable = true; } ];
 }
 NIX
 }
@@ -1074,18 +1078,15 @@ ghostty_shape() {
     check_eq "ghostty/$2: .config/ghostty/config.d/nix.conf is omitted" false \
       "$(jq -r --arg n "$2" '.[$n].hasNixConf' <<<"$1")"
   fi
-  configText="$(ghostty_text "$1" "$2" configText)"
-  nixConfText="$(ghostty_text "$1" "$2" nixConfText)"
   if [ "$3" = present ]; then
+    configText="$(ghostty_text "$1" "$2" configText)"
+    nixConfText="$(ghostty_text "$1" "$2" nixConfText)"
     check_has "ghostty/$2: wrapper names config.d/nix.conf" "$configText" 'config.d/nix.conf'
     check_has "ghostty/$2: wrapper names local.conf" "$configText" 'local.conf'
     check_has "ghostty/$2: nix.conf sets font-family" "$nixConfText" 'font-family = JetBrainsMono Nerd Font Mono'
     check_has "ghostty/$2: nix.conf sets font-size" "$nixConfText" 'font-size = 14'
     check_has "ghostty/$2: nix.conf sets the catppuccin theme" "$nixConfText" \
       'theme = dark:Catppuccin Mocha,light:Catppuccin Latte'
-  else
-    check_eq "ghostty/$2: config text is null" null "$configText"
-    check_eq "ghostty/$2: nix.conf text is null" null "$nixConfText"
   fi
   nvim="$(jq -r --arg n "$2" '.[$n].nvim' <<<"$1")"
   check_has "ghostty/$2: neovim colorscheme is catppuccin_mocha" "$nvim" 'colorscheme catppuccin_mocha'
@@ -1093,6 +1094,10 @@ ghostty_shape() {
     "$(jq -r --arg n "$2" '.[$n].hasBtop' <<<"$1")"
   check_eq "ghostty/$2: eza theme file remains" true \
     "$(jq -r --arg n "$2" '.[$n].hasEza' <<<"$1")"
+  check_eq "ghostty/$2: gh-dash config remains" true \
+    "$(jq -r --arg n "$2" '.[$n].hasGhDash' <<<"$1")"
+  check_eq "ghostty/$2: p10k config remains" true \
+    "$(jq -r --arg n "$2" '.[$n].hasP10k' <<<"$1")"
 }
 
 test_ghostty() {
@@ -1106,7 +1111,9 @@ test_ghostty() {
     return 0
   fi
   ghostty_shape "$EVAL_OUT" cask present
+  ghostty_shape "$EVAL_OUT" tip present
   ghostty_shape "$EVAL_OUT" empty absent
+  ghostty_shape "$EVAL_OUT" optIn present
 }
 
 # --- case: host ----------------------------------------------------------------

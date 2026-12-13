@@ -31,7 +31,7 @@ assertions on the final config  (nix user lists, https add-ons)
 | `config/hosts/<host>.json` | `host` | `loadHostConfig` (`resolveHostConfig`) | `darwin/configuration.nix`, `darwin/system.nix`; `adminUsername` also via `loadUserConfig` |
 | `config/user.json` (else `.example`) | `user` | `loadUserConfig` | `home/git.nix`, `home/default.nix`, `darwin/` (`userConfig.user`) |
 | `config/git.json` | `git` | `loadSharedConfig` | `home/git.nix` (`gitConfig`) |
-| `config/apps/base.json` + `apps/hosts/<host>.json` | `apps` | `loadAppConfig` (`mergeAppConfig`) | `darwin/configuration.nix` (packages, Homebrew), `home/default.nix` (Ghostty config when `ghostty` is listed) |
+| `config/apps/base.json` + `apps/hosts/<host>.json` | `apps` | `loadAppConfig` (`mergeAppConfig`) | `darwin/configuration.nix` (packages, Homebrew), `home/ghostty.nix` (Ghostty config: `my.ghostty.enable` defaults on when `ghostty` or `ghostty@tip` is listed) |
 | `config/fonts/base.json` + `fonts/hosts/<host>.json` | `fonts` | `loadFontConfig` (`mergeFontConfig`) | `darwin/system.nix`, Homebrew font casks |
 | `config/firefox/base.json` + `firefox/hosts/<host>.json` | `firefox` | `loadFirefoxConfig` (`mergeFirefoxConfig`) | `darwin/default.nix` (enable default), `home/firefox.nix` |
 | `config/android/base.json` + `android/hosts/<host>.json` | `android` | `loadAndroidConfig` (`mergeAndroidConfig`) | `darwin/default.nix` (`my.android.enable`), `home/android.nix` |

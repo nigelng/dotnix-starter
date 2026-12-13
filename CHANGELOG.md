@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 
 
+## [Unreleased]
+
+### Added
+
+- feat(ghostty): write config only when the cask is listed
+
+
 ## [1.2.0] - 2026-11-26
 
 ### Breaking

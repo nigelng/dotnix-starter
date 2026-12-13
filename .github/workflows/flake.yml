@@ -52,7 +52,7 @@ jobs:
       - name: Set up Cachix
         # cachix/cachix-action@v17 — soft-fail until public cache + CACHIX_AUTH_TOKEN exist
         continue-on-error: true
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           name: dotnix-starter
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
@@ -97,7 +97,7 @@ jobs:
       - name: Set up Cachix
         # cachix/cachix-action@v17 — soft-fail until public cache + CACHIX_AUTH_TOKEN exist
         continue-on-error: true
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           name: dotnix-starter
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
@@ -148,7 +148,7 @@ jobs:
       - name: Set up Cachix
         # cachix/cachix-action@v17 — soft-fail until public cache + CACHIX_AUTH_TOKEN exist
         continue-on-error: true
-        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866
+        uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         with:
           name: dotnix-starter
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}

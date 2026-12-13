@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 
 
+## [2.0.0] - 2026-12-13
+
+### Breaking
+
+- ghostty: write config only when the cask is listed (#71)
+
+
+### Added
+
+
+### Changed
+
+- update flake inputs and pins (#68)
+
+
+
+
 ## [1.2.0] - 2026-11-26
 
 ### Breaking

@@ -1,0 +1,25 @@
+# Example caller for nng-review-post.yml. Copy it to
+# .github/workflows/nng-review.yml on the default branch of a repo that has
+# the nng-bot-review App installed (issue_comment runs the default branch's
+# copy). Replace the all-zero SHA with the dotnix-starter commit that holds the
+# reviewed nng-review-post.yml, and bump it on purpose, never to a branch.
+# Repo settings it needs: secret NNG_REVIEW_APP_KEY, variables
+# NNG_REVIEW_CLIENT_ID and (optional) NNG_REVIEW_ALLOWED_USERS.
+name: nng-review
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  post:
+    if: github.event.issue.pull_request && contains(github.event.comment.body, '/post-review')
+    permissions: {}
+    uses: nigelng/dotnix-starter/.github/workflows/nng-review-post.yml@0000000000000000000000000000000000000000
+    with:
+      client-id: ${{ vars.NNG_REVIEW_CLIENT_ID }}
+      allowed-users: ${{ vars.NNG_REVIEW_ALLOWED_USERS }}
+    secrets:
+      NNG_REVIEW_APP_KEY: ${{ secrets.NNG_REVIEW_APP_KEY }}

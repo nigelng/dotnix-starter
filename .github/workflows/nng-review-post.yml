@@ -1,0 +1,89 @@
+# Reusable workflow: repost a draft PR review comment as the nng-bot-review
+# GitHub App when an allowed user replies "/post-review" on the PR.
+#
+# Lives in this public repo so that public and private repos of any owner can
+# call it (a reusable workflow in a private repo can only be called from that
+# owner's repos). It holds no secrets: each caller passes its own App key.
+# Callers pin it to a full commit SHA; see docs/nng-review/README.md and
+# docs/nng-review/example-caller.yml.
+#
+# Safety: never checks out or runs PR code; GITHUB_TOKEN gets no permissions;
+# every API call uses a one-repo App token (pull_requests write, contents
+# read) that create-github-app-token revokes after the job; event fields
+# reach the script through the event payload file, never ${{ }} in shell.
+# The logic lives in scripts/nng-review-post.sh (tests:
+# scripts/test-nng-review-post.sh), fetched at this workflow's own commit.
+name: nng-review post
+
+on:
+  workflow_call:
+    inputs:
+      client-id:
+        description: The App's Client ID (caller passes vars.NNG_REVIEW_CLIENT_ID).
+        required: true
+        type: string
+      allowed-users:
+        description: Comma-separated logins allowed to trigger and write drafts (default nigelng).
+        required: false
+        type: string
+        default: nigelng
+    secrets:
+      NNG_REVIEW_APP_KEY:
+        description: The App's private key (PEM).
+        required: true
+
+permissions: {}
+
+jobs:
+  post:
+    name: Post review as nng-bot-review
+    # Coarse filter; the script checks the exact trimmed body and the commenter.
+    if: >-
+      github.event_name == 'issue_comment'
+      && github.event.action == 'created'
+      && github.event.issue.pull_request
+      && contains(github.event.comment.body, '/post-review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    concurrency:
+      group: nng-review-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Fetch the script at this workflow's commit
+        env:
+          WORKFLOW_REPO: ${{ job.workflow_repository }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+          [[ $WORKFLOW_REPO =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::unexpected workflow repository"; exit 1; }
+          [[ $WORKFLOW_SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected workflow sha"; exit 1; }
+          curl --fail --silent --show-error --location --proto '=https' --max-time 30 \
+            --output "$RUNNER_TEMP/nng-review-post.sh" \
+            "https://raw.githubusercontent.com/$WORKFLOW_REPO/$WORKFLOW_SHA/scripts/nng-review-post.sh"
+
+      - name: Check the commenter
+        id: gate
+        env:
+          NNG_REVIEW_ALLOWED_USERS: ${{ inputs.allowed-users }}
+        run: bash "$RUNNER_TEMP/nng-review-post.sh" gate
+
+      - name: Mint a one-repo App token
+        if: steps.gate.outputs.allowed == 'true'
+        id: app-token
+        # actions/create-github-app-token@v3.4.0; revokes the token in its post step
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.NNG_REVIEW_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-pull-requests: write
+          permission-contents: read
+
+      - name: Post the review and remove the draft
+        if: steps.gate.outputs.allowed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          NNG_REVIEW_ALLOWED_USERS: ${{ inputs.allowed-users }}
+        run: bash "$RUNNER_TEMP/nng-review-post.sh" post

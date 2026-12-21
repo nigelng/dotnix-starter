@@ -124,6 +124,33 @@ jobs:
         # The flake's dev shell is aarch64-darwin only; run shellcheck from the locked nixpkgs instead.
         run: nix run --inputs-from . nixpkgs#shellcheck -- scripts/*.sh build-darwin.sh
 
+  nng-review:
+    # The nng-review-post reusable workflow and its script (docs/nng-review/README.md)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        # actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        # DeterminateSystems/nix-installer-action@v22
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa
+
+      - name: actionlint (nng-review workflow and example caller)
+        # job.workflow_repository / job.workflow_sha (GitHub, Sep 2026) are newer
+        # than actionlint 1.7.12's context schema; ignore only those two.
+        run: >-
+          nix shell --inputs-from . nixpkgs#actionlint nixpkgs#shellcheck --command
+          actionlint
+          -ignore 'property "workflow_(repository|sha)" is not defined in object type'
+          .github/workflows/nng-review-post.yml docs/nng-review/example-caller.yml
+
+      - name: Script tests
+        run: bash scripts/test-nng-review-post.sh
+
   check:
     needs:
       - eval

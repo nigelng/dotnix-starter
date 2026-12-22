@@ -1,37 +1,37 @@
 {
-  "rev": "06bfe0d62a98375cb09c942fa18e68bd32cff057",
+  "rev": "99c71a05dd6b9e1224bd42d3ecef52ad91f72f65",
   "fonts": {
     "fira": {
       "path": "ofl/firasans",
-      "hash": "sha256-oMG8NAP7Jethbldweq3MeE1m3hD8Qc2KSSzSUTvsEvs="
+      "hash": "sha256-6sQjhDhla5PDbWtH0HIahVVsZmENBkevQ111ZdXtK14="
     },
     "fira-mono": {
       "path": "ofl/firamono",
-      "hash": "sha256-daf189IaQajXboYvWVDsfZ34T5qOs4HWEz+dD5FQL8k="
+      "hash": "sha256-ctmy+T7lelBVvN7UZOK4bsaf1juUGO7cBlvUchhXv9A="
     },
     "ibm-plex": {
       "path": "ofl/ibmplexsans",
-      "hash": "sha256-XqOUmV3m/F7cmZVFmwsbhOi95Tk7DziCCUNxM3DkT7k="
+      "hash": "sha256-U5r3d2Sh3AYbT5bMhr6npp6XcD5Zi2oobEEXH/VOL1o="
     },
     "inter": {
       "path": "ofl/inter",
-      "hash": "sha256-wpjTwCir7Vh8W/yoRrM9yDxYNCpIi7WejyasDfhpdps="
+      "hash": "sha256-eD+6yeI3UyySeCL8UuTDznuqpLns/xqiRB3KVtYMlDw="
     },
     "lato": {
       "path": "ofl/lato",
-      "hash": "sha256-EU0naeRc8nBcEeQPoGD5n6CEpBv+oVKYq3UOiXIHGBA="
+      "hash": "sha256-bCDvyI1fHTos6CY7ya+OFbcYJ3xhWgz6+PKcXwalraU="
     },
     "manrope": {
       "path": "ofl/manrope",
-      "hash": "sha256-necdjijpZC1kt6u54cK7MIGPpgzQ0ecyGvXa9++DZoU="
+      "hash": "sha256-UENw+VEKxWXVBFREv044gxFcxF6y1aiuXmzzrxaAXFc="
     },
     "open-sans": {
       "path": "ofl/opensans",
-      "hash": "sha256-f77/eGA9BfrD86NYjlbcAySVKipILpIaV4Hv9DvY5XE="
+      "hash": "sha256-4OdfFypThqEa56msovDjzOQJkJnpWWNDodzRIJRiHXo="
     },
     "poppins": {
       "path": "ofl/poppins",
-      "hash": "sha256-vM6IL7RouFSyturmQhHKcfzaovexVxDBir7eCrNIeEk="
+      "hash": "sha256-UTEDN6K7KY6Mj0QEzPDk06iLRfSdhF4TeWlYUxGhvhA="
     }
   }
 }

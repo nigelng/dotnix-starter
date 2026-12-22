@@ -28,7 +28,7 @@ let
     pname = "nigelng-editor-tooling";
     version = "1.0.0";
     src = toolingSrc;
-    npmDepsHash = "sha256-+4oQROh7LYU/GzmwIzxMj4aUZoSLFXmckoOvLfAIS1o=";
+    npmDepsHash = "sha256-hNQqjRVqUKSfdak8SxML3Mv2UEsT/lqG2i5uvB/x38U=";
     npmDepsFetcherVersion = 2;
     npmFlags = [ "--legacy-peer-deps" ];
     dontNpmBuild = true;

@@ -257,6 +257,10 @@ SSH and git signing use the 1Password agent / `op-ssh-sign` (see Caveats), which
 
 See: `home/zsh.nix`, [docs/SECURITY.md](docs/SECURITY.md).
 
+### nng-review (PR reviews as a GitHub App)
+
+`.github/workflows/nng-review-post.yml` is a reusable workflow: reply `/post-review` on a PR and it reposts your drafted review comment as a GitHub App review, then deletes the draft. It is hosted here because this repo is public, so public and private repos can call it. Setup, flow and safety notes: [docs/nng-review/README.md](docs/nng-review/README.md).
+
 ### Firefox (backup browser)
 
 [Mozilla Firefox](https://www.mozilla.org/firefox/) is installed as a backup browser via the Homebrew `firefox` cask (`config/apps/base.json`). home-manager `programs.firefox` manages the profile, settings, and extensions only (`package = null` always — same pattern as Cursor; **no nixpkgs Firefox**). It ships with four AMO add-ons — **Dark Reader**, **1Password**, **AdGuard AdBlocker**, and **Privacy Badger** — plus a privacy-hardened profile (telemetry opt-out, DNS-over-HTTPS via Cloudflare, fingerprinting resistance, strict content blocking). The configuration is JSON-driven and extendable by both standalone users and overlay consumers.
@@ -716,6 +720,7 @@ GitHub Actions on `macos-14` (Apple Silicon; update the runner image when valida
 - **Starter flake checks** (`flake.nix`, `checks.aarch64-darwin`; starter only, not part of `overlayFlakeOutputs`): `lib-tests` (`tests/lib.nix` merge-function tests and the schema-to-loader drift test), `fmt` (`treefmt --ci`), `shellcheck` (`scripts/*.sh`, `build-darwin.sh`), `json-schema` (all eight schemas present, then `validate-host-json` on the tree) and `pinned-sources` (builds every pinned fetch: google-fonts, VSIX, AMO add-ons, bat theme). `nix flake check --no-build` evaluates them; the CI `eval` job builds them explicitly. Run one locally with `nix build --no-link '.#checks.aarch64-darwin.lib-tests'`.
 - **Per-host build** (`.github/workflows/flake.yml`) — matrix derived from `config/hosts.json`: builds `.#checks.aarch64-darwin.<host>`.
 - **shellcheck** — `scripts/*.sh` and `build-darwin.sh` on Ubuntu.
+- **nng-review** — `actionlint` on the nng-review reusable workflow and example caller, and `scripts/test-nng-review-post.sh`, on Ubuntu.
 - **Update flake inputs** (`.github/workflows/update-flake.yml`) — weekly (and manual) `nix flake update`, `scripts/update-pins.sh all` (pins sidecars), and the editor-tooling lock refresh, with eval check and an in-workflow build of `example-mac` and `pinned-sources`; the result opens as an automated PR. Full host builds also run on the PR via `flake.yml`.
 - **Dependabot** (`.github/dependabot.yml`) — weekly GitHub Actions dependency updates (workflows pin Actions by commit SHA).
 

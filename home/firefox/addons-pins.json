@@ -2,20 +2,20 @@
   "darkreader": {
     "name": "darkreader",
     "addonId": "addon@darkreader.org",
-    "url": "https://addons.mozilla.org/firefox/downloads/file/5216111/darkreader-4.9.135.xpi",
-    "hash": "sha256-v+1FkdbMaYV/XtM6LTy/vFgR1bksQyPQc10vF1fi3OQ="
+    "url": "https://addons.mozilla.org/firefox/downloads/file/5370005/darkreader-4.9.137.xpi",
+    "hash": "sha256-NwbaUG/96Mnx1Npr91tjZS0qJ0Wll2daWYouAcOX/j0="
   },
   "onepassword-x-password-manager": {
     "name": "onepassword-x-password-manager",
     "addonId": "{d634138d-c276-4fc8-924b-40a0ea21d284}",
-    "url": "https://addons.mozilla.org/firefox/downloads/file/5266358/1password_x_password_manager-8.12.46.29.xpi",
-    "hash": "sha256-wQQm1/CRpRjsbJMVJAnJmi1EVE5IeniEwAwrNt9CwTQ="
+    "url": "https://addons.mozilla.org/firefox/downloads/file/5337231/1password_x_password_manager-8.12.48.25.xpi",
+    "hash": "sha256-H0iNqvZrdUALoTaCth+nLVbgVKbMTB+L2uKpU4riI30="
   },
   "adguard-adblocker": {
     "name": "adguard-adblocker",
     "addonId": "adguardadblocker@adguard.com",
-    "url": "https://addons.mozilla.org/firefox/downloads/file/5229923/adguard_adblocker-5.5.4.55.xpi",
-    "hash": "sha256-k33YEwsRndj8qhv0hkUogOY6abVwR7pEjRP6HXUGTO4="
+    "url": "https://addons.mozilla.org/firefox/downloads/file/5401430/adguard_adblocker-5.6.3.12.xpi",
+    "hash": "sha256-xkmmLg7gHa4S0m20K45L0Z65/+2XUFChzRmmvXN9xlI="
   },
   "adguard-browser-assistant": {
     "name": "adguard-browser-assistant",
